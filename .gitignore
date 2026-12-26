@@ -1,0 +1,13 @@
+# Python 缓存
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 本机私有配置与密钥（严禁入库）
+.env
+*.local.json
+*secret*
+*apikey*
+
+# 自动备份目录
+backup-*/

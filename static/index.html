@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 嘴炮斗兽场 v2.2 · 街机双 Agent 互怼擂台</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <!-- 顶部控制栏 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 28 28" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="6" fill="url(#arenaLogoGrad)" />
+            <path d="M9 19L12.5 9L14.5 13L18.5 8L19.5 19" stroke="#0b1020" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="10" cy="14" r="1.4" fill="#fff" />
+            <circle cx="18" cy="14" r="1.4" fill="#fff" />
+            <defs>
+              <linearGradient id="arenaLogoGrad" x1="2" y1="2" x2="26" y2="26">
+                <stop stop-color="#ef4444" />
+                <stop offset="0.52" stop-color="#f59e0b" />
+                <stop offset="1" stop-color="#3b82f6" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>AI 嘴炮斗兽场 <span class="ver-pill">v2.2</span></h1>
+          <span class="brand-sub">DUAL-AGENT ARCADE ARENA · 街机血条 × 导演整活卡</span>
+        </div>
+      </div>
+
+      <div class="mode-group" role="group" aria-label="AI 引擎模式">
+        <button type="button" class="mode-pill active" data-mode="demo" title="内置动态变形剧本，断网也能畅玩全部 8 张整活卡">🎮 离线演示</button>
+        <button type="button" class="mode-pill" data-mode="bridge" title="复用本机 Edge 已登录的网页端 Gemini，免 Key 真 AI">🟢 Edge 免 Key</button>
+        <button type="button" class="mode-pill" data-mode="api" title="连接 DeepSeek / 硅基流动 / Gemini API">⚡ API 极速</button>
+      </div>
+
+      <div id="modeBadge" class="mode-badge demo">演示剧本（非真 AI）</div>
+
+      <div class="topbar-actions">
+        <select id="maxRoundsSelect" class="top-select" aria-label="赛制回合数" title="选择每局最大回合数">
+          <option value="6">6轮速战</option>
+          <option value="8" selected>8轮标准</option>
+          <option value="12">12轮激战</option>
+        </select>
+        <button id="btnToggleAllOs" type="button" class="icon-btn" title="一键展开或收起全场内心 OS">🔒 透视OS</button>
+        <button id="btnApiSettings" type="button" class="icon-btn" title="配置自定义 API Key">⚙️ API</button>
+        <button id="btnSound" type="button" class="icon-btn" title="开关 Web Audio 街机合成音效">🔊 音效开</button>
+        <button id="btnRestart" type="button" class="icon-btn accent" title="重置血条与回合开始新对决">🔄 重开</button>
+      </div>
+    </header>
+
+    <!-- 选角与辩题栏 -->
+    <section class="matchup-bar" aria-label="选手与辩题设置">
+      <div class="side-picker red">
+        <span class="stance-chip red">正方</span>
+        <select id="redFighterSelect" class="fighter-select" aria-label="选择红方斗士"></select>
+      </div>
+
+      <div class="topic-center">
+        <label class="topic-label" for="topicInput">辩题</label>
+        <input id="topicInput" class="topic-input" type="text" maxlength="60" placeholder="输入任意离谱辩题，或点右侧随机抽题..." />
+        <select id="topicPresetSelect" class="topic-select" aria-label="题库快捷选择" title="从内置 12 道离谱辩题中选择"></select>
+        <button id="btnRandomTopic" type="button" class="mini-btn" title="随机抽一道离谱辩题">🎲 换题</button>
+        <button id="btnSwapSides" type="button" class="mini-btn" title="红蓝双方互换角色">⇄ 互换</button>
+      </div>
+
+      <div class="side-picker blue">
+        <select id="blueFighterSelect" class="fighter-select" aria-label="选择蓝方斗士"></select>
+        <span class="stance-chip blue">反方</span>
+      </div>
+    </section>
+
+    <!-- 街机 VS 双血条 + 怒气槽 HUD -->
+    <section class="hud-bar" aria-label="血量与怒气状态">
+      <div class="fighter-hud red">
+        <div class="hud-meta">
+          <div class="hud-name-wrap">
+            <strong id="redHudName" class="hud-name">暴躁老哥·雷哥</strong>
+            <span id="redHudBuff" class="hud-buff hidden"></span>
+          </div>
+          <span id="redHpText" class="hp-num red">100 HP</span>
+        </div>
+        <div class="hp-track red">
+          <div id="redHpGhost" class="hp-ghost" style="width: 100%"></div>
+          <div id="redHpFill" class="hp-fill red" style="width: 100%"></div>
+        </div>
+        <div class="rage-row">
+          <span class="rage-label">RAGE</span>
+          <div class="rage-track">
+            <div id="redRageFill" class="rage-fill" style="width: 0%"></div>
+          </div>
+          <span id="redRageText" class="rage-num">0%</span>
+        </div>
+      </div>
+
+      <div class="vs-center">
+        <div class="vs-badge">VS</div>
+        <div class="round-info">
+          <span id="hudRound" class="round-num">ROUND 0/8</span>
+          <span id="hudMomentum" class="momentum-tag">红方先手</span>
+        </div>
+      </div>
+
+      <div class="fighter-hud blue">
+        <div class="hud-meta blue-flip">
+          <span id="blueHpText" class="hp-num blue">100 HP</span>
+          <div class="hud-name-wrap">
+            <span id="blueHudBuff" class="hud-buff hidden"></span>
+            <strong id="blueHudName" class="hud-name">阴阳怪气哲学家·沈默</strong>
+          </div>
+        </div>
+        <div class="hp-track blue">
+          <div id="blueHpGhost" class="hp-ghost" style="width: 100%"></div>
+          <div id="blueHpFill" class="hp-fill blue" style="width: 100%"></div>
+        </div>
+        <div class="rage-row blue-flip">
+          <span id="blueRageText" class="rage-num">0%</span>
+          <div class="rage-track blue-dir">
+            <div id="blueRageFill" class="rage-fill" style="width: 0%"></div>
+          </div>
+          <span class="rage-label">RAGE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 三栏主擂台 -->
+    <main class="arena-main">
+      <!-- 红方聚光立绘台 -->
+      <aside id="redCard" class="fighter-panel red">
+        <div id="redPortraitStage" class="portrait-stage red idle">
+          <div class="spotlight"></div>
+          <div id="redPortraitBox" class="portrait-svg-box"></div>
+          <div id="redFloatLayer" class="float-layer"></div>
+          <span id="redMoodChip" class="mood-chip">蓄力待发</span>
+          <span class="corner-tag red">P1 · 红方正方</span>
+        </div>
+        <div class="fighter-info">
+          <div id="redFighterTitle" class="fighter-title">祖安烧烤摊主理人</div>
+          <p id="redFighterQuote" class="fighter-quote">“你这脑回路是拿烧烤竹签串的吧？”</p>
+          <div id="redPendingBox" class="pending-box empty">未挂整活卡 / 弹幕</div>
+        </div>
+        <button id="btnCustomRed" type="button" class="side-custom-btn">✏️ 自定义红方人设</button>
+      </aside>
+
+      <!-- 中央对线擂台 -->
+      <section class="center-stage">
+        <div class="referee-bar">
+          <span class="referee-badge">🎙️ 裁判</span>
+          <span id="refereeText" class="referee-text">斗兽场已就绪！点击下方「下一回合」或「自动连播」，随时往场里砸整活卡！</span>
+          <span id="bridgeNotice" class="bridge-chip hidden"></span>
+        </div>
+
+        <div id="impactBanner" class="impact-banner hidden"></div>
+
+        <div id="battleFeed" class="battle-feed"></div>
+
+        <div id="errorBanner" class="error-banner hidden">
+          <span id="errorText"></span>
+          <button id="btnRetryError" type="button" class="retry-btn">重试本回合</button>
+        </div>
+      </section>
+
+      <!-- 蓝方聚光立绘台 -->
+      <aside id="blueCard" class="fighter-panel blue">
+        <div id="bluePortraitStage" class="portrait-stage blue idle">
+          <div class="spotlight"></div>
+          <div id="bluePortraitBox" class="portrait-svg-box"></div>
+          <div id="blueFloatLayer" class="float-layer"></div>
+          <span id="blueMoodChip" class="mood-chip">蓄力待发</span>
+          <span class="corner-tag blue">P2 · 蓝方反方</span>
+        </div>
+        <div class="fighter-info">
+          <div id="blueFighterTitle" class="fighter-title">深夜毒舌学者</div>
+          <p id="blueFighterQuote" class="fighter-quote">“真让人羡慕，不被逻辑束缚的灵魂确实轻盈。”</p>
+          <div id="bluePendingBox" class="pending-box empty">未挂整活卡 / 弹幕</div>
+        </div>
+        <button id="btnCustomBlue" type="button" class="side-custom-btn">✏️ 自定义蓝方人设</button>
+      </aside>
+    </main>
+
+    <!-- 底部导演整活控制台 -->
+    <footer class="director-deck" aria-label="导演整活事件卡与控制区">
+      <div class="deck-top">
+        <div class="deck-controls-left">
+          <span class="deck-label">🎯 整活目标：</span>
+          <button type="button" class="target-pill active" data-target="next">下一位</button>
+          <button type="button" class="target-pill red" data-target="red">锁红方</button>
+          <button type="button" class="target-pill blue" data-target="blue">锁蓝方</button>
+          <button id="btnClearBuffs" type="button" class="clear-buff-btn" title="清空已挂起的事件卡与弹幕">清空</button>
+        </div>
+        <span class="deck-tip">点击任意卡牌即可塞给目标斗士，再点一次取消；满怒气下击自动释放必杀！</span>
+      </div>
+
+      <div id="eventCardsGrid" class="cards-grid"></div>
+
+      <div class="deck-bottom">
+        <div class="danmaku-wrap">
+          <input
+            id="danmakuInput"
+            type="text"
+            maxlength="80"
+            placeholder="场外递刀子弹幕（直接打字点「下一回合」也会自动带入本轮，伤+4）..."
+          />
+          <button id="btnRandomDanmaku" type="button" class="mini-btn" title="填入一条随机拱火弹幕">🎲 拱火</button>
+          <button id="btnPinDanmaku" type="button" class="mini-btn accent" title="把当前弹幕锁定给选定目标">📣 挂弹幕</button>
+        </div>
+
+        <div class="action-buttons">
+          <button id="btnNextTurn" type="button" class="btn-primary">▶️ 下一回合</button>
+          <button id="btnAutoPlay" type="button" class="btn-auto">⏩ 自动连播</button>
+          <button id="btnJudgeNow" type="button" class="btn-ghost" title="按当前剩余血量立即提前结算">🏁 提前裁决</button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- K.O. 冠军结算海报弹窗 -->
+  <div id="koModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="koTitle">
+    <div class="modal-box ko-box">
+      <div class="modal-header">
+        <h2 id="koTitle">🏆 K.O.！终极嘴炮冠军诞生</h2>
+        <button id="btnCloseKo" type="button" class="close-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="ko-hero">
+          <div id="koWinnerSvg" class="ko-winner-svg"></div>
+          <div class="ko-winner-meta">
+            <div id="koWinnerName" class="ko-winner-name">雷哥</div>
+            <div id="koWinnerSub" class="ko-winner-sub">第 6 回合绝杀终结比赛</div>
+          </div>
+          <div class="grade-wrap">
+            <span class="grade-caption">节目效果</span>
+            <div id="koGrade" class="ko-grade sss">SSS</div>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card"><span>交锋回合</span><strong id="statRounds">0</strong></div>
+          <div class="stat-card"><span>单发最高伤</span><strong id="statMaxDmg">0</strong></div>
+          <div class="stat-card"><span>整活卡次数</span><strong id="statCardsUsed">0</strong></div>
+          <div class="stat-card"><span>胜者余血</span><strong id="statWinnerHp">0</strong></div>
+        </div>
+
+        <div class="mvp-box">
+          <div class="mvp-label">🔥 全场最狠 MVP 金句</div>
+          <p id="koMvpSpeech" class="mvp-speech"></p>
+          <div class="mvp-os-line"><strong>🤡 当时真实内心 OS：</strong><span id="koMvpOs"></span></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCopyReport" type="button" class="btn-ghost">📋 复制战报</button>
+        <button id="btnSwapRematch" type="button" class="btn-auto">⇄ 互换立场再战</button>
+        <button id="btnNewTopicMatch" type="button" class="btn-primary">🎲 换新题重开</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义 API 设置弹窗 -->
+  <div id="apiModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+    <div class="modal-box settings-box">
+      <div class="modal-header">
+        <h2 id="apiModalTitle">⚙️ 自定义 API 设置</h2>
+        <button id="btnCloseApi" type="button" class="close-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="preset-row">
+          <span>快捷填充：</span>
+          <button type="button" class="chip-btn" data-preset="deepseek">DeepSeek</button>
+          <button type="button" class="chip-btn" data-preset="siliconflow">硅基流动</button>
+          <button type="button" class="chip-btn" data-preset="gemini">Gemini 原生</button>
+        </div>
+        <label class="field">
+          <span>接口类型</span>
+          <select id="apiProvider">
+            <option value="openai_compat">OpenAI 兼容接口（DeepSeek / 硅基流动 / OpenAI 等）</option>
+            <option value="gemini">Google Gemini 原生 API</option>
+          </select>
+        </label>
+        <label class="field" id="baseUrlField">
+          <span>Base URL</span>
+          <input id="apiBaseUrl" type="text" placeholder="例如 https://api.deepseek.com/v1" />
+        </label>
+        <label class="field">
+          <span>模型名称</span>
+          <input id="apiModel" type="text" placeholder="例如 deepseek-chat 或 gemini-2.5-flash" />
+        </label>
+        <label class="field">
+          <span>API Key</span>
+          <input id="apiKey" type="password" placeholder="粘贴你的 API Key" />
+        </label>
+        <p class="privacy-note">🔒 隐私红线：密钥仅保存在本机浏览器 localStorage，绝不写入代码、日志或文档。</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btnClearApiKey" type="button" class="btn-danger">清空密钥</button>
+        <button id="btnSaveApi" type="button" class="btn-primary">保存并启用 API 模式</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义斗士捏人弹窗 -->
+  <div id="customFighterModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+    <div class="modal-box settings-box">
+      <div class="modal-header">
+        <h2 id="customModalTitle">✨ 自定义斗士人设</h2>
+        <button id="btnCloseCustomFighter" type="button" class="close-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field">
+          <span>斗士名号</span>
+          <input id="customFighterName" type="text" maxlength="16" placeholder="例如：宿舍宿管王阿姨" />
+        </label>
+        <label class="field">
+          <span>头衔称号</span>
+          <input id="customFighterTitle" type="text" maxlength="20" placeholder="例如：十一点准时断电战神" />
+        </label>
+        <label class="field">
+          <span>说话风格与口癖（越具体越好笑）</span>
+          <textarea id="customFighterStyle" rows="2" maxlength="180" placeholder="例如：语速飞快、最爱拿大喇叭喊话，动辄威胁扣卫生分和收小锅。"></textarea>
+        </label>
+        <label class="field">
+          <span>隐藏黑料弱点（供「亲友团爆黑料」卡曝光）</span>
+          <textarea id="customFighterWeakness" rows="2" maxlength="100" placeholder="例如：昨天巡查完偷偷回值班室看霸总短剧看到凌晨两点。"></textarea>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button id="btnCancelCustomFighter" type="button" class="btn-ghost">取消</button>
+        <button id="btnSaveCustomFighter" type="button" class="btn-primary">上台就位</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
