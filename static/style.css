@@ -1478,3 +1478,171 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 /* v2.2 细节对比度提升 */
 .brand-sub { color: #a7b8d4; font-size: 10.5px; }
 .deck-tip { color: #cbd5e1; font-size: 12px; }
+
+/* ======================================================================
+   v3.0 新增：直播间飞幕、气势天平、快捷键徽标、战绩殿堂与 API 测试条
+   ====================================================================== */
+.mode-pill { white-space: nowrap; }
+.fighter-select { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bridge-chip { cursor: pointer; }
+.bridge-chip:hover { filter: brightness(1.15); }
+
+/* 观众气势天平条 */
+.crowd-momentum-bar {
+  width: 126px;
+  height: 6px;
+  margin-top: 2px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: linear-gradient(90deg, #2563eb, #22d3ee);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.45);
+}
+.crowd-momentum-red {
+  height: 100%;
+  background: linear-gradient(90deg, #dc2626, #f97316);
+  transition: width 0.35s ease-out;
+  box-shadow: 2px 0 6px rgba(253, 224, 71, 0.7);
+}
+
+/* 直播间飞幕层（独立泳道，绝不遮挡对话气泡与伤害印章） */
+.danmaku-stage {
+  position: relative;
+  height: 28px;
+  flex-shrink: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.92), rgba(24, 34, 60, 0.86), rgba(15, 23, 42, 0.92));
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+}
+.danmaku-fly {
+  position: absolute;
+  left: 100%;
+  top: 3px;
+  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: #f8fafc;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+  animation: flyLeft var(--dur, 7s) linear forwards;
+}
+.danmaku-fly.crit {
+  color: #fef08a;
+  background: rgba(120, 53, 15, 0.9);
+  border-color: rgba(253, 224, 71, 0.65);
+}
+.danmaku-fly.user {
+  color: #fdf2f8;
+  font-size: 12px;
+  background: linear-gradient(90deg, rgba(219, 39, 119, 0.94), rgba(147, 51, 234, 0.94));
+  border-color: #fbcfe8;
+  box-shadow: 0 0 10px rgba(236, 72, 153, 0.5);
+}
+@keyframes flyLeft {
+  from { transform: translateX(0); opacity: 0.98; }
+  to { transform: translateX(calc(-100% - 1180px)); opacity: 0.95; }
+}
+
+/* 事件卡数字快捷键角标 */
+.card-key {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 900;
+  color: rgba(226, 232, 240, 0.75);
+  line-height: 1;
+}
+.event-card { padding-left: 11px; }
+
+/* API 测试结果条 */
+.api-test-result {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 10px;
+  border-radius: 8px;
+}
+.api-test-result.ok {
+  color: #86efac;
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+}
+.api-test-result.err {
+  color: #fca5a5;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+.api-test-result.pending {
+  color: #fde047;
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+/* 战绩殿堂弹窗 */
+.history-box { max-width: 640px; }
+.history-section { display: flex; flex-direction: column; gap: 6px; }
+.history-section-title { font-size: 12.5px; font-weight: 800; color: var(--gold-bright); }
+.history-leaderboard { display: flex; flex-wrap: wrap; gap: 6px; }
+.leader-pill {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  color: #fef3c7;
+}
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.history-item {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+}
+.history-item-main { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.history-item-meta { font-family: var(--mono); font-size: 11px; color: var(--text-sub); white-space: nowrap; }
+.history-item-grade {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 900;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: rgba(245, 158, 11, 0.2);
+  color: var(--gold-bright);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+}
+.history-empty {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 14px;
+  text-align: center;
+  background: rgba(15, 23, 42, 0.5);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+/* 立绘受击瞬闪强化 */
+.portrait-stage.hurt {
+  box-shadow: inset 0 0 36px rgba(255, 255, 255, 0.5), 0 0 22px rgba(239, 68, 68, 0.55);
+}
+
+/* KO 弹窗 4 按钮更舒展 */
+.ko-box .modal-footer { flex-wrap: wrap; }

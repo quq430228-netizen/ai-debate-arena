@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AI 嘴炮斗兽场 v2.2 · 街机双 Agent 互怼擂台</title>
+  <title>AI 嘴炮斗兽场 v3.0 · 街机双 Agent 互怼擂台</title>
   <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
@@ -27,7 +27,7 @@
           </svg>
         </div>
         <div class="brand-text">
-          <h1>AI 嘴炮斗兽场 <span class="ver-pill">v2.2</span></h1>
+          <h1>AI 嘴炮斗兽场 <span class="ver-pill">v3.0</span></h1>
           <span class="brand-sub">DUAL-AGENT ARCADE ARENA · 街机血条 × 导演整活卡</span>
         </div>
       </div>
@@ -46,6 +46,7 @@
           <option value="8" selected>8轮标准</option>
           <option value="12">12轮激战</option>
         </select>
+        <button id="btnHistory" type="button" class="icon-btn" title="查看本地战绩殿堂与斗士胜场排行">🏆 战绩</button>
         <button id="btnToggleAllOs" type="button" class="icon-btn" title="一键展开或收起全场内心 OS">🔒 透视OS</button>
         <button id="btnApiSettings" type="button" class="icon-btn" title="配置自定义 API Key">⚙️ API</button>
         <button id="btnSound" type="button" class="icon-btn" title="开关 Web Audio 街机合成音效">🔊 音效开</button>
@@ -64,7 +65,8 @@
         <label class="topic-label" for="topicInput">辩题</label>
         <input id="topicInput" class="topic-input" type="text" maxlength="60" placeholder="输入任意离谱辩题，或点右侧随机抽题..." />
         <select id="topicPresetSelect" class="topic-select" aria-label="题库快捷选择" title="从内置 12 道离谱辩题中选择"></select>
-        <button id="btnRandomTopic" type="button" class="mini-btn" title="随机抽一道离谱辩题">🎲 换题</button>
+        <button id="btnRandomTopic" type="button" class="mini-btn" title="随机抽一道离谱辩题 (R)">🎲 换题</button>
+        <button id="btnRandomMatchup" type="button" class="mini-btn accent" title="一键随机抽两位斗士和一道新辩题">⚡ 随机对阵</button>
         <button id="btnSwapSides" type="button" class="mini-btn" title="红蓝双方互换角色">⇄ 互换</button>
       </div>
 
@@ -102,6 +104,9 @@
         <div class="round-info">
           <span id="hudRound" class="round-num">ROUND 0/8</span>
           <span id="hudMomentum" class="momentum-tag">红方先手</span>
+        </div>
+        <div id="crowdMomentumBar" class="crowd-momentum-bar" title="实时观众气势天平（红 vs 蓝）">
+          <div id="redMomentumFill" class="crowd-momentum-red" style="width: 50%"></div>
         </div>
       </div>
 
@@ -154,6 +159,7 @@
           <span id="bridgeNotice" class="bridge-chip hidden"></span>
         </div>
 
+        <div id="danmakuStage" class="danmaku-stage" aria-hidden="true"></div>
         <div id="impactBanner" class="impact-banner hidden"></div>
 
         <div id="battleFeed" class="battle-feed"></div>
@@ -190,9 +196,10 @@
           <button type="button" class="target-pill active" data-target="next">下一位</button>
           <button type="button" class="target-pill red" data-target="red">锁红方</button>
           <button type="button" class="target-pill blue" data-target="blue">锁蓝方</button>
+          <button id="btnMysteryCard" type="button" class="mini-btn accent" title="盲盒随机塞一张整活卡给目标 (M)">🎲 盲盒抽卡</button>
           <button id="btnClearBuffs" type="button" class="clear-buff-btn" title="清空已挂起的事件卡与弹幕">清空</button>
         </div>
-        <span class="deck-tip">点击任意卡牌即可塞给目标斗士，再点一次取消；满怒气下击自动释放必杀！</span>
+        <span class="deck-tip">快捷键：Space 下一回合 · A 连播 · 1~8 选卡 · M 盲盒 · R 换题</span>
       </div>
 
       <div id="eventCardsGrid" class="cards-grid"></div>
@@ -252,6 +259,7 @@
         </div>
       </div>
       <div class="modal-footer">
+        <button id="btnSavePoster" type="button" class="btn-auto">🖼️ 保存海报</button>
         <button id="btnCopyReport" type="button" class="btn-ghost">📋 复制战报</button>
         <button id="btnSwapRematch" type="button" class="btn-auto">⇄ 互换立场再战</button>
         <button id="btnNewTopicMatch" type="button" class="btn-primary">🎲 换新题重开</button>
@@ -292,9 +300,11 @@
           <span>API Key</span>
           <input id="apiKey" type="password" placeholder="粘贴你的 API Key" />
         </label>
+        <div id="apiTestResult" class="api-test-result hidden"></div>
         <p class="privacy-note">🔒 隐私红线：密钥仅保存在本机浏览器 localStorage，绝不写入代码、日志或文档。</p>
       </div>
       <div class="modal-footer">
+        <button id="btnTestApi" type="button" class="btn-ghost">🧪 测试连接</button>
         <button id="btnClearApiKey" type="button" class="btn-danger">清空密钥</button>
         <button id="btnSaveApi" type="button" class="btn-primary">保存并启用 API 模式</button>
       </div>
@@ -329,6 +339,36 @@
       <div class="modal-footer">
         <button id="btnCancelCustomFighter" type="button" class="btn-ghost">取消</button>
         <button id="btnSaveCustomFighter" type="button" class="btn-primary">上台就位</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 战绩殿堂弹窗 -->
+  <div id="historyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-box history-box">
+      <div class="modal-header">
+        <h2 id="historyModalTitle">🏆 斗兽场战绩殿堂</h2>
+        <button id="btnCloseHistory" type="button" class="close-btn" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="stats-row">
+          <div class="stat-card"><span>累计完赛</span><strong id="histTotalMatches">0</strong></div>
+          <div class="stat-card"><span>整活总次数</span><strong id="histTotalCards">0</strong></div>
+          <div class="stat-card"><span>历史最高伤</span><strong id="histMaxDmg">0</strong></div>
+          <div class="stat-card"><span>常胜冠军</span><strong id="histBestFighter">-</strong></div>
+        </div>
+        <div class="history-section">
+          <div class="history-section-title">🥇 斗士胜场排行榜 Top 5</div>
+          <div id="historyLeaderboard" class="history-leaderboard"></div>
+        </div>
+        <div class="history-section">
+          <div class="history-section-title">📜 最近对决记录（本地保留最近 30 场，展示最新 10 场）</div>
+          <div id="historyList" class="history-list"></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnClearHistory" type="button" class="btn-danger">清空战绩</button>
+        <button id="btnCloseHistoryOk" type="button" class="btn-primary">回到擂台</button>
       </div>
     </div>
   </div>

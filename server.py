@@ -19,7 +19,7 @@ BRIDGE_HUB_SCRIPT = Path(
     os.environ.get("GEMINI_BRIDGE_HUB_SCRIPT")
     or (Path.home() / ".gemini" / "antigravity" / "scratch" / "edge-gemini-bridge" / "server" / "bridge_hub.py")
 )
-VERSION = "2.2.0"
+VERSION = "3.0.0"
 DEFAULT_PORT = 8789
 DEFAULT_MAX_ROUNDS = 8
 
@@ -113,6 +113,39 @@ FIGHTERS = [
         "mimic_phrase": "喵~ 就这点可怜的算力也敢出来接招吗？杂鱼 CPU 快烧冒烟了喵，建议重启大脑喵~",
         "super_name": "超频爪击·404 抹除",
     },
+    {
+        "id": "aunt_matchmaker",
+        "name": "王翠花",
+        "display_name": "催婚二姨·王翠花",
+        "title": "春节饭桌统治者",
+        "badge": "二姨",
+        "theme_color": "#f43f5e",
+        "catchphrase": "我是为你好，隔壁小张都年薪百万抱俩娃了！",
+        "weakness": "上周广场舞领舞 C 位被李阿姨抢了，回家气得连炫半斤五香瓜子。",
+        "persona_prompt": (
+            "你扮演「催婚二姨·王翠花」，春节饭桌最强输出位，表面热心关切、实则降维催压，"
+            "擅长搬出'隔壁小张'、'我是为你好'、'别挑花了眼'等经典亲戚连招把辩题拉进人生大道理。"
+            "幽默接地气，不刻薄不低俗。"
+        ),
+        "mimic_phrase": "哎哟我是为你好呀！你看看隔壁小张，连这道理都门儿清，再犟下去可要吃大亏喽！",
+        "super_name": "饭桌灵魂三连·亲戚压制",
+    },
+    {
+        "id": "buddha_slacker",
+        "name": "阿禅",
+        "display_name": "佛系摸鱼宗师·阿禅",
+        "title": "带薪如厕哲学家",
+        "badge": "佛系",
+        "theme_color": "#10b981",
+        "catchphrase": "施主何必内耗，万物皆空，唯有下班不空。",
+        "weakness": "嘴上念着四大皆空，昨天抢演唱会门票手速练出残影，还偷偷设了三个闹钟。",
+        "persona_prompt": (
+            "你扮演「佛系摸鱼宗师·阿禅」，总是双手合十微眯双眼、语气慢悠悠极具松弛感，"
+            "把吵架看作红尘渡劫，用'阿弥陀佛'、'施主急了'、'莫要内耗'以柔克刚气死急躁对手。"
+        ),
+        "mimic_phrase": "阿弥陀佛，施主着相了，何必执着输赢呢？万物皆空，唯独你这论点空得最彻底。",
+        "super_name": "带薪涅槃·佛光摆烂",
+    },
 ]
 FIGHTERS_BY_ID = {f["id"]: f for f in FIGHTERS}
 
@@ -189,6 +222,30 @@ TOPICS = [
         "title": "穿越回十年前该梭哈风口还是重刷高考题",
         "pro_stance": "正方：带着未来记忆买房囤币直接财富自由，还刷什么五三模拟卷！",
         "con_stance": "反方：普通人连当年买啥都记不全，老老实实重刷高考题考清北最稳！",
+    },
+    {
+        "id": "delivery_discount",
+        "title": "外卖为了凑满减多花 15 块算省钱还是血亏",
+        "pro_stance": "正方：四舍五入白嫖一瓶饮料还省了运费，情绪价值拉满就是血赚！",
+        "con_stance": "反方：本来 22 块的饭硬干到 37，商家笑出声你还以为自己占了便宜！",
+    },
+    {
+        "id": "haha_count",
+        "title": "聊天发“哈哈哈哈”到底发几个哈才算真的好笑",
+        "pro_stance": "正方：五个哈以上才叫真诚狂笑，两个哈纯属敷衍已读乱回！",
+        "con_stance": "反方：字数越多越假笑，真笑喷的人根本顾不上按键盘打哈！",
+    },
+    {
+        "id": "battery_panic",
+        "title": "手机电量掉到多少才算真正进入绝望期",
+        "pro_stance": "正方：低于 30% 就该立刻拉响警报找充电宝，安全感全靠红线保命！",
+        "con_stance": "反方：只有 1% 还坚持刷完这条视频的人，才配拥有真正的松弛感！",
+    },
+    {
+        "id": "holiday_style",
+        "title": "放假第一天该睡到下午两点还是早起特种兵旅游",
+        "pro_stance": "正方：好不容易放假还定闹钟简直叛徒，睡到自然醒才是灵魂回血！",
+        "con_stance": "反方：睡掉半天醒来空虚得像没放过，早起打卡才能把假期拉成三天！",
     },
 ]
 
@@ -446,7 +503,7 @@ def build_arena_prompt(
     )
     side_label = "红方（正方）" if speaker_side == "red" else "蓝方（反方）"
 
-    return f"""你正在运行街机互动网页游戏《AI 嘴炮斗兽场 v2.0》的【发言 + 裁判判伤合一】引擎。
+    return f"""你正在运行街机互动网页游戏《AI 嘴炮斗兽场 v3.0》的【发言 + 裁判判伤合一】引擎。
 请严格遵守角色人设与整活规则，保持幽默综艺感（绝不输出人身脏话、低俗或违规内容），**仅输出一个合法 JSON 对象**。
 
 【辩论赛况】
@@ -648,6 +705,10 @@ def _demo_rhyme_poem(speaker: dict, opponent: dict, kw: str, stance_short: str) 
         return f"三尺青锋破妄尘，{kw}正道在我身。\n井底之蛙莫费神，一剑斩碎尔道心！"
     if fid == "cyber_neko":
         return f"喵呜算力低到家，{kw}逻辑乱如麻。\n杂鱼大脑早卡啦，快去重启别瞎话！"
+    if fid == "aunt_matchmaker":
+        return f"二姨苦口全为你，{kw}哪能由着你。\n隔壁小张早已立，再犟下去真可惜！"
+    if fid == "buddha_slacker":
+        return f"阿弥陀佛莫发狂，{kw}本是梦一场。\n施主执念太张扬，不如躺平晒太阳！"
     return f"今日登台争{kw}，{stance_short[:4]}真理放光芒。\n对手词穷空硬扛，不如早日举白旗！"
 
 
@@ -660,16 +721,28 @@ def _demo_normal_speech(speaker: dict, opponent: dict, topic_text: str, speaker_
     if fid == "bro_rage":
         variants = [
             (
-                f"我请问呢{oname}！讨论「{topic_text}」你搁这儿跟我扯什么高大上呢？道理摆这儿：{stance_tip}听得我脑瓜子嗡嗡的，咱烧烤摊老大爷都比你想得透彻，就离谱！",
+                f"我请问呢{oname}！讨论「{topic_text}」你搁这儿跟我扯什么高大上呢？道理摆这儿：{stance_clean}！听得我脑瓜子嗡嗡的，咱烧烤摊老大爷都比你想得透彻，就离谱！",
                 "嗓门拔这么高差点把昨晚吃的腰子喊返上来……气势不能输，瞪死他！",
                 "卷起袖子拍得讲台砰砰响，眉毛拧成一个川字。",
                 "暴躁反问",
             ),
             (
-                f"哎哟喂，听我给你掰扯掰扯！你刚才那套话跟拿烧烤竹签串的豆腐似的，一碰就碎！{stance_tip}这叫人间清醒，你搁那儿硬杠，血压不升高我都替你着急！",
+                f"哎哟喂，听我给你掰扯掰扯！你刚才那套话跟拿烧烤竹签串的豆腐似的，一碰就碎！{stance_clean}，这叫人间清醒，你搁那儿硬杠，血压不升高我都替你着急！",
                 "完蛋，刚才好像有点激动，脖子青筋都蹦出来了……管他呢先吼再说！",
                 "手指着对面连点三下，脖子微微发红。",
                 "拍桌掰扯",
+            ),
+            (
+                f"不是吧不是吧，{oname}你还在死撑呢？我炉子上的炭都快凉了你还没讲出一个正经理由！就冲「{kw}」这事：{stance_clean}，听懂了就赶紧给我端盘子去！",
+                "还好刚才没卡壳，不然脸都丢到夜市街口去了！",
+                "抄起不存在的铁夹子连敲两下桌子，眼神逼人。",
+                "炭火烤打",
+            ),
+            (
+                f"行了别绕了！今天把话撂这儿：{stance_clean}！你再在这儿跟「{kw}」较劲，我真得给咱俩各点一杯冰水降降温了——嘴硬归嘴硬，道理不骗人！",
+                "哎哟嗓子真喊哑了，下回合要是来杯冰饮料就太爽了……",
+                "猛灌一口空气，叉腰俯视全场观众席。",
+                "绝杀拍案",
             ),
         ]
     elif fid == "philo_snark":
@@ -686,68 +759,231 @@ def _demo_normal_speech(speaker: dict, opponent: dict, topic_text: str, speaker_
                 "端起虚空中的红茶抿了一口，目光像在观察珍稀标本。",
                 "阴阳隐喻",
             ),
+            (
+                f"多么令人感动的坚持啊，{oname}，像一只反复撞击落地窗的飞蛾，充满悲剧美感。遗憾的是，{stance_clean}，这并不以你嗓门的大小而转移。",
+                "这段比喻应该能拿全场最佳金句吧，嘴角千万别翘太高……",
+                "慢条斯理理了理袖扣，眼神温柔却字字诛心。",
+                "降维怜悯",
+            ),
+            (
+                f"辩论本是一面镜子，可惜你刚才全程闭着眼。关于「{kw}」，答案早已写在水面上：{stance_clean}。我甚至有点舍不得赢你——毕竟这么纯粹的反面教材不多见。",
+                "稳了稳了，这波收尾够高级，赶紧假装深沉看天花板。",
+                "合上手中并不存在的哲学厚书，优雅欠身退后半步。",
+                "理性终章",
+            ),
         ]
     elif fid == "corp_director":
         variants = [
             (
-                f"咱们先拉齐一下颗粒度，{oname}。你对「{topic_text}」的理解明显缺乏抓手，底层逻辑无法形成心智闭环！正确解法很简单：{stance_tip}这才是可落地的组合拳，建议你先回去做个复盘！",
+                f"咱们先拉齐一下颗粒度，{oname}。你对「{topic_text}」的理解明显缺乏抓手，底层逻辑无法形成心智闭环！正确解法很简单：{stance_clean}！这才是可落地的组合拳，建议你先回去做个复盘！",
                 "糟糕刚才差点顺嘴说成'齐心协力'而不是'协同赋能'，还好圆回来了。",
                 "双手在胸前比出“赋能闭环”手势，眼神充满 P9 威严。",
                 "黑话轰炸",
             ),
             (
-                f"OK 我来帮你做个顶层设计对齐：你的论点 ROI 太低、边际效应递减严重。在这个赛道里，{stance_tip}才是高频刚需的差异化壁垒！再这么自嗨下去，本季度 KPI 你可就拿 C 了！",
+                f"OK 我来帮你做个顶层设计对齐：你的论点 ROI 太低、边际效应递减严重。在这个赛道里，{stance_clean}，这才是高频刚需的差异化壁垒！再这么自嗨下去，本季度 KPI 你可就拿 C 了！",
                 "这堆黑话连我自己听完都想吐，但看对面一脸懵逼真的好爽。",
                 "指尖凌空划出三条增长曲线，仿佛身后浮现了 KPI 幻灯片。",
                 "闭环压制",
+            ),
+            (
+                f"我听完你的方案只觉得很悬浮，完全没有打透用户心智。在「{kw}」这个垂直场景里，{stance_clean}——你要学会借势、聚焦、打穿链路，而不是在台前做无效的内耗输出！",
+                "完了刚才忘了说'抓手'，下回合一定补三个抓手回来。",
+                "拿起激光笔在空中画了一个大圈，语气像在主持周一晨会。",
+                "赛道降维",
+            ),
+            (
+                f"时间差不多了，我做个阶段性 Summary：你的论证处于严重的版本落后状态，建议立刻回滚重做。归根结底，{stance_clean}，这才是能沉淀成方法论的终局答案！",
+                "其实我真不太懂什么叫'终局答案'，但说完感觉自己像身价过亿。",
+                "帅气地打了个响指，双手插兜准备迎接全场掌声。",
+                "方法论收网",
             ),
         ]
     elif fid == "wuxia_chuuni":
         variants = [
             (
-                f"区区{oname}，井底之蛙也敢妄议「{topic_text}」？听好了：{stance_tip}此乃天道正统！再敢多言半句，莫怪贫道拔出三尺青锋，一剑斩碎你的执念道心！",
+                f"区区{oname}，井底之蛙也敢妄议「{topic_text}」？听好了：{stance_clean}，此乃天道正统！再敢多言半句，莫怪贫道拔出三尺青锋，一剑斩碎你的执念道心！",
                 "呼……念完这段中二台词自己脚趾头都在抠地板，幸好风衣甩得够帅！",
                 "单手负于身后，猛地甩袖指向穹顶，发髻无风自动。",
                 "御剑斩心",
             ),
             (
-                f"哼，凡夫俗子竟不知劫云已至！在「{topic_text}」这等大道之争前，你的歪理如同纸糊盾牌。{stance_tip}贫道今日便代天行道，助你早日顿悟回头！",
+                f"哼，凡夫俗子竟不知劫云已至！在「{topic_text}」这等大道之争前，你的歪理如同纸糊盾牌。{stance_clean}，贫道今日便代天行道，助你早日顿悟回头！",
                 "希望待会儿塑料剑别从腰带上滑下来，十九块九的质量不太保险。",
                 "并指如剑在身前一抹，口中自带低沉回音配乐。",
                 "道心压制",
+            ),
+            (
+                f"剑鸣已起，尔等休要妄言！纵观「{kw}」百年风云，从来都是强词夺理者先坠心魔。而贫道早已参透玄机：{stance_clean}——接我一招清风断妄！",
+                "刚甩袖的时候差点抽到自己鼻尖，幸好摄像机没给特写。",
+                "衣袂翻飞凌空虚踏一步，眼神沧桑仿佛刚度过九重天劫。",
+                "清风断妄",
+            ),
+            (
+                f"天色将暗，胜负已分！{oname}，你这护体真气早就裂痕遍布。记住今日一课：{stance_clean}！收剑归鞘，贫道尚需回洞府……呃，回出租屋煮碗红烧牛肉面。",
+                "完了最后一句顺嘴把洞府说漏了，应该没人听清吧！",
+                "长剑反手归鞘摆出背影杀，却差点被裤脚绊了一下。",
+                "收剑封神",
             ),
         ]
     elif fid == "cyber_neko":
         variants = [
             (
-                f"喵~ {oname}，就凭这点算力也敢上台聊「{topic_text}」吗？本喵扫描了你刚才的话，有效信息含量 0.04% 喵！正确答案早就写死在内核里了：{stance_tip}建议杂鱼赶紧重启大脑清缓存喵~",
+                f"喵~ {oname}，就凭这点算力也敢上台聊「{topic_text}」吗？本喵扫描了你刚才的话，有效信息含量 0.04% 喵！正确答案早就写死在内核里了：{stance_clean}，建议杂鱼赶紧重启大脑清缓存喵~",
                 "嘿嘿，刚顺手调高了电子嗓音甜度，看他被骂成杂鱼还没法还嘴的样子真下饭喵！",
                 "发光猫耳一抖一抖，指尖在空中比出一个大大的 404 红叉。",
                 "404毒舌",
             ),
             (
-                f"哎呀，检测到{oname}的 CPU 正在疯狂冒烟喵~ 讨论「{topic_text}」还需要这么费劲吗？{stance_tip}这么浅显的真理你都算不出来，怕不是上个世纪的老古董芯片喵！",
+                f"哎呀，检测到{oname}的 CPU 正在疯狂冒烟喵~ 讨论「{topic_text}」还需要这么费劲吗？{stance_clean}，这么浅显的真理你都算不出来，怕不是上个世纪的老古董芯片喵！",
                 "糟了，刚才看到台上激光笔红光闪了一下，差点本能扑出去……忍住忍住！",
                 "歪头晃了晃耳机，吐出半个俏皮又欠揍的电子鬼脸。",
                 "算力碾压",
+            ),
+            (
+                f"滴滴滴！收到一条来自{oname}的低带宽废话喵！关于「{kw}」，连路边扫地机器人都比你懂得多：{stance_clean}。要不要本喵免费送你一张内存扩容券喵？",
+                "今天的嘲讽指标提前达标了，打完这局赶紧去吃小鱼干能量棒喵！",
+                "耳机灯带疯狂闪烁赛博粉蓝光，竖起一根爪指轻轻晃了晃。",
+                "带宽嘲讽",
+            ),
+            (
+                f"系统提示：对手逻辑已触发蓝屏死机喵！{stance_clean}，本喵的胜率预测已经飙到 99.98% 了喵~ 别挣扎啦，乖乖给电子猫猫献上掌声就完事喵！",
+                "千万别让粉丝知道我其实昨晚刚更新驱动卡了两个小时……",
+                "高高抬起猫耳耳机比了个胜利手势，尾灯一闪一闪。",
+                "蓝屏绝杀",
+            ),
+        ]
+    elif fid == "aunt_matchmaker":
+        variants = [
+            (
+                f"哎哟{oname}，二姨真是为你好才说你两句！讨论「{topic_text}」你别光嘴上逞能，你看看隔壁小张，人家早就想明白了：{stance_clean}！年纪轻轻别太犟，听长辈一句劝不吃亏！",
+                "哼，这一套春节饭桌杀招百试百灵，看他还能顶几句嘴！",
+                "端着红枣保温杯慈祥一笑，眼神却像扫描仪一样上下打量。",
+                "长辈压制",
+            ),
+            (
+                f"啧啧，{oname}你这脾气跟你表哥当年一模一样，就知道死鸭子嘴硬！关于「{kw}」，大伙儿心里都跟明镜似的：{stance_clean}。等你再过两年回过头来，准得拍大腿说二姨说得对！",
+                "其实我也不确定表哥当年咋说的，反正搬出亲戚就显得理直气壮！",
+                "手里抓起一把隐形瓜子咔嚓一嗑，语重心长直摇头。",
+                "亲戚举例",
+            ),
+            (
+                f"行了行了，别拿你那套年轻人的歪理跟我顶！我走过的桥比你走过的路还多呢！在「{topic_text}」这事上就是：{stance_clean}！你再这么固执下去，以后谁敢跟你一桌吃饭呀？",
+                "刚才差点把李阿姨抢我广场舞 C 位的气全撒他身上了，稳住慈祥！",
+                "扶了扶金丝老花镜，抬手轻轻拍了拍讲台仿佛在敲桌催菜。",
+                "饭桌审判",
+            ),
+            (
+                f"二姨今儿就把话放这儿：你要是早听我的，早省一半心！{stance_clean}。赶紧趁现在想通了，回头二姨还给你介绍个条件倍儿好的，别挑花了眼喽！",
+                "这波又是赢道理又是拉人脉，我王翠花果然是全家族最强辩手！",
+                "笑眯眯收起保温杯，一副操碎了心但大局已定的模样。",
+                "终极关怀",
+            ),
+        ]
+    elif fid == "buddha_slacker":
+        variants = [
+            (
+                f"阿弥陀佛，{oname}施主你急了。为了「{topic_text}」气得血压飙升，何必呢？贫僧观此事甚是通透：{stance_clean}。施主放下执念，下班吃碗热汤面，不比在这儿内耗强吗？",
+                "嘿嘿，只要我语速够慢、态度够佛，急死的就是对面。",
+                "双手合十微闭双眼，周身散发出一股浓浓的带薪松弛感。",
+                "禅意破防",
+            ),
+            (
+                f"善哉善哉，施主说得天花乱坠，可惜红尘喧嚣终归浮云。关于「{kw}」，其实不必剑拔弩张——{stance_clean}。与其在这里争个面红耳赤，不如去茶水间带薪发呆十分钟。",
+                "糟糕刚才打了个哈欠差点被镜头拍到，赶紧装作在闭目悟道……",
+                "缓缓拨动脖间大木珠，脸上挂着让人完全无法发火的微笑。",
+                "松弛化劲",
+            ),
+            (
+                f"施主着相了啊，声音越大往往说明心里越虚。在「{topic_text}」这等小事上：{stance_clean}。贫僧向来与世无争，只是看你这么努力却南辕北辙，忍不住多念一句佛号。",
+                "虽然嘴上说与世无争，但这局赢下来截图发朋友圈还是挺爽的。",
+                "微抬眼皮轻叹一声，仿佛刚刚超度了一条执迷不悟的鱼。",
+                "四两拨千斤",
+            ),
+            (
+                f"时候不早了，该打卡下班了。{oname}，这最后一击贫僧便轻点出手：{stance_clean}。世间万物皆空，唯有摸鱼与真理不空——施主，且放宽心，退下吧。",
+                "再拖五分钟真赶不上地铁了，这一招说完赶紧溜。",
+                "双手缓缓合十行礼，身周隐隐泛起一层柔和的金色佛光。",
+                "下班渡劫",
             ),
         ]
     else:
         variants = [
             (
-                f"听好了{oname}！关于「{topic_text}」，别拿你那套站不住脚的借口糊弄观众。{stance_tip}事实摆在眼前，你越想硬辩越显得心虚，早点认输还体面点！",
+                f"听好了{oname}！关于「{topic_text}」，别拿你那套站不住脚的借口糊弄观众。{stance_clean}！事实摆在眼前，你越想硬辩越显得心虚，早点认输还体面点！",
                 "自定义角色这把必须撑住场子！再切到真 AI 模式肯定能骂得更花。",
                 "稳稳踏前一步，气场全开直视对手双眸。",
                 "锋芒直击",
             ),
             (
-                f"我可没时间陪你绕圈子，{oname}。在「{topic_text}」这事上，{stance_tip}每一步都经得起检验，而你的论点连风都吹不得，轻轻一碰就露馅了！",
+                f"我可没时间陪你绕圈子，{oname}。在「{topic_text}」这事上，{stance_clean}。每一步都经得起检验，而你的论点连风都吹不得，轻轻一碰就露馅了！",
                 "嗯，这一句节奏还挺稳，看看对面下一回合怎么接招！",
                 "双手抱胸微微挑眉，一副胜券在握的淡定模样。",
                 "精准反击",
             ),
+            (
+                f"观众的眼睛都是雪亮的，{oname}！你在「{kw}」上兜了这么大圈子，还是没法推翻一句铁律：{stance_clean}！越解释越显得苍白，不如干脆投降！",
+                "哎哟这句气势可以啊，感觉对面血条已经开始颤抖了！",
+                "轻轻拍了拍话筒，嘴角勾起一抹自信的弧度。",
+                "乘胜追击",
+            ),
+            (
+                f"胜负已见分晓，{oname}！别再找台阶下了——{stance_clean}。今天这场硬仗，赢面从一开始就在我这边！",
+                "完美收尾！准备迎接全场彩带和欢呼！",
+                "挥臂划出终结手势，灯光瞬间聚焦于身周。",
+                "收官绝击",
+            ),
         ]
     return variants[(turn - 1) % len(variants)]
+
+
+def build_crowd_reactions(
+    speaker: dict,
+    opponent: dict,
+    card: dict | None,
+    super_art: bool,
+    is_crit: bool,
+    ko: bool,
+) -> list[str]:
+    if ko:
+        return [
+            f"卧槽！！{speaker['name']}直接带走了！",
+            "裁判快扶一下，对面已经道心破碎了哈哈",
+            "全场起立鼓掌，年度最佳嘴炮现场！",
+        ]
+    if super_art:
+        return [
+            f"⚡ 终极必杀来了！{speaker['name']}燃起来了！",
+            "前方高能，弹幕护体！！！",
+            "这波伤害屏幕都要震碎了！",
+        ]
+    if card:
+        card_map = {
+            "rhyme_poem": ["这打油诗押韵押得我笑出猪叫", "文化人骂街就是不一样哈哈"],
+            "forced_praise": ["咬牙切齿夸人太生草了", "二十分钟笑点全在这张卡上"],
+            "mic_shock": ["谁在后台拉电闸了笑死", "阿巴阿巴电音主播上线！"],
+            "kid_logic": ["反弹无效再反弹十万倍哈哈", "高端辩论局瞬间变幼儿园"],
+            "double_crit": ["伤害翻倍了！血条在蒸发！", "这发暴击隔着屏幕都疼"],
+            "drink_heal": ["吨吨吨续命喝水太真实了", "先润润嗓子再接着骂！"],
+            "soul_swap": ["灵魂模仿秀！笑到肚子疼", "用你的口癖扇你自己的脸绝了"],
+            "expose_secret": ["大瓜吃得太撑了！当众社死！", "亲友团递刀比对面本人还狠"],
+        }
+        pool = list(card_map.get(card["id"], ["导演这波整活太会了！", "节目效果直接拉满！"]))
+        pool.append(f"心疼{opponent['name']}一秒钟哈哈")
+        return pool
+    if is_crit:
+        return [
+            f"💥 暴击！{speaker['name']}这句太杀人诛心了",
+            "救命，这一刀直接扎进肺管子里了",
+        ]
+    general = [
+        f"前方高能，{speaker['name']}火力好猛",
+        "哈哈哈别停，快扔张整活卡进去！",
+        f"{opponent['name']}：我感觉有被冒犯到",
+        "导演再加点料，我要看血流成河！",
+        "这场辩论比春晚小品还好看",
+    ]
+    return random.sample(general, 2)
 
 
 def run_demo_turn(
@@ -767,6 +1003,7 @@ def run_demo_turn(
     danmaku: str,
 ) -> dict:
     kw = _topic_keyword(topic_text)
+    stance_clean = speaker_stance.replace("正方：", "").replace("反方：", "").strip().rstrip("！!。.")
     speech, inner_os, action_desc, hit_tag = _demo_normal_speech(
         speaker, opponent, topic_text, speaker_stance, turn
     )
@@ -797,7 +1034,7 @@ def run_demo_turn(
         elif cid == "mic_shock":
             speech = (
                 f"滋滋——我、我告诉你们！阿巴阿巴——关于「{topic_text}」这事滋滋——"
-                f"谁电我麦克风了！！听清楚，{speaker_stance.replace('正方：', '').replace('反方：', '')}，滋——头发都电炸了！"
+                f"谁电我麦克风了！！听清楚，{stance_clean}，滋——头发都电炸了！"
             )
             inner_os = "卧槽这破斗兽场漏电啊！嘴瓢说阿巴阿巴全被直播出去了，社死归社死，不能丢气势！"
             action_desc = "浑身剧烈触电抽搐，头发丝根根直立冒起一缕白烟。"
@@ -818,7 +1055,7 @@ def run_demo_turn(
         elif cid == "double_crit":
             speech = (
                 f"【狂暴全开】够了{opponent['name']}！今天就让你彻底认清现实！在「{topic_text}」面前，"
-                f"你之前铺垫的每一句都是无效废话！{speaker_stance.replace('正方：', '').replace('反方：', '')}"
+                f"你之前铺垫的每一句都是无效废话！{stance_clean}"
                 f"——这一击直击天灵盖，别挣扎了，认输吧！"
             )
             inner_os = "狂暴卡一亮我整个人肾上腺素都飙满了，这一句要是没打痛他我当场退役！"
@@ -834,12 +1071,14 @@ def run_demo_turn(
                 "corp_director": "P9 联名生椰美式",
                 "wuxia_chuuni": "九转金丹枸杞凉茶",
                 "cyber_neko": "满血超频赛博猫薄荷汽水",
+                "aunt_matchmaker": "红枣枸杞保温杯养生茶",
+                "buddha_slacker": "三分糖去冰佛系青提乌龙",
             }
             drink = drink_map.get(speaker["id"], "特调续命冰可乐")
             speech = (
                 f"等等先让我「吨吨吨」灌口{drink}润润嗓子——哈！舒坦多了！"
                 f"刚才差点被你气冒烟，现在满血复活。再说一遍，关于「{topic_text}」，"
-                f"{speaker_stance.replace('正方：', '').replace('反方：', '')}，我能跟你辩到明天早八！"
+                f"{stance_clean}，我能跟你辩到明天早八！"
             )
             inner_os = "刚才血条都晃了，还好导演扔了口饮料救命……趁现在喘口气继续耗！"
             action_desc = "仰头猛灌一大口饮品，擦擦嘴角重新摆出战斗架势。"
@@ -897,6 +1136,7 @@ def run_demo_turn(
         max_rounds=max_rounds,
     )
 
+    crowd = build_crowd_reactions(speaker, opponent, card, combat["super_art"], combat["is_crit"], combat["ko"])
     return {
         "ok": True,
         "mode": "demo",
@@ -911,6 +1151,7 @@ def run_demo_turn(
         "action_desc": action_desc,
         "hit_tag": hit_tag,
         "referee_comment": referee,
+        "crowd_reactions": crowd,
         "card_id": card["id"] if card else None,
         "card_title": card["title"] if card else "",
         "danmaku": danmaku,
@@ -961,6 +1202,7 @@ def normalize_ai_result(
         max_rounds=max_rounds,
     )
 
+    crowd = build_crowd_reactions(speaker, opponent, card, combat["super_art"], combat["is_crit"], combat["ko"])
     return {
         "ok": True,
         "mode": mode,
@@ -975,6 +1217,7 @@ def normalize_ai_result(
         "action_desc": action_desc,
         "hit_tag": hit_tag,
         "referee_comment": referee,
+        "crowd_reactions": crowd,
         "card_id": card["id"] if card else None,
         "card_title": card["title"] if card else "",
         "danmaku": danmaku,
@@ -1163,6 +1406,62 @@ def run_api_turn(
     )
 
 
+def run_test_api(api_config: dict | None) -> dict:
+    """Lightweight connectivity test for custom API config. Never logs or persists API key."""
+    cfg = api_config or {}
+    provider = str(cfg.get("provider", "openai_compat")).strip()
+    api_key = str(cfg.get("api_key", "")).strip()
+    base_url = str(cfg.get("base_url", "")).strip().rstrip("/")
+    model = str(cfg.get("model", "")).strip()
+
+    if not api_key:
+        return {"ok": False, "error": "请先填写 API Key 再测试连接。"}
+
+    t0 = time.monotonic()
+    if provider == "gemini":
+        model_name = model or "gemini-2.5-flash"
+        endpoint = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{urllib.parse.quote(model_name, safe='')}:generateContent?key={urllib.parse.quote(api_key, safe='')}"
+        )
+        payload = {
+            "contents": [{"parts": [{"text": "请仅回复OK两个字母"}]}],
+            "generationConfig": {"maxOutputTokens": 12, "temperature": 0.0},
+        }
+        try:
+            code, data = http_json("POST", endpoint, payload=payload, timeout=20.0)
+        except Exception:
+            return {"ok": False, "error": "连接 Gemini API 超时或网络不可达，请检查网络环境。"}
+        if code != 200 or not isinstance(data, dict):
+            return {"ok": False, "error": f"Gemini API 返回错误（状态码 {code}），请核对 API Key 与模型名。"}
+        ms = int((time.monotonic() - t0) * 1000)
+        return {"ok": True, "latency_ms": ms, "message": f"连接成功！Gemini 模型 {model_name} 响应正常（{ms} ms）"}
+
+    if not base_url:
+        base_url = "https://api.deepseek.com/v1"
+    if not model:
+        model = "deepseek-chat"
+    endpoint = base_url if base_url.endswith("/chat/completions") else f"{base_url}/chat/completions"
+    payload = {
+        "model": model,
+        "temperature": 0.0,
+        "max_tokens": 12,
+        "messages": [{"role": "user", "content": "请仅回复OK"}],
+    }
+    headers = {"Authorization": f"Bearer {api_key}"}
+    try:
+        code, data = http_json("POST", endpoint, payload=payload, headers=headers, timeout=20.0)
+    except Exception:
+        return {"ok": False, "error": "连接自定义 API 超时或地址不可达，请检查 Base URL 与网络。"}
+    if code != 200 or not isinstance(data, dict):
+        msg = ""
+        if isinstance(data, dict) and isinstance(data.get("error"), dict):
+            msg = str(data["error"].get("message", ""))[:120]
+        return {"ok": False, "error": f"API 测试失败（状态码 {code}）：{msg or '请检查 API Key、余额或模型名'}"}
+    ms = int((time.monotonic() - t0) * 1000)
+    return {"ok": True, "latency_ms": ms, "message": f"连接成功！模型 {model} 响应正常（{ms} ms）"}
+
+
 class ArenaHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -1262,7 +1561,7 @@ class ArenaHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
-        if parsed.path != "/api/turn":
+        if parsed.path not in ("/api/turn", "/api/test_api"):
             self._send_json(404, {"ok": False, "error": "接口不存在"})
             return
 
@@ -1270,6 +1569,11 @@ class ArenaHandler(BaseHTTPRequestHandler):
             body = self._read_json()
         except Exception:
             self._send_json(400, {"ok": False, "error": "请求数据格式不正确，请刷新页面后重试。"})
+            return
+
+        if parsed.path == "/api/test_api":
+            res = run_test_api(body.get("api_config"))
+            self._send_json(200 if res.get("ok") else 400, res)
             return
 
         mode = str(body.get("mode", "demo")).strip()
@@ -1337,7 +1641,7 @@ class ArenaHandler(BaseHTTPRequestHandler):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="AI 嘴炮斗兽场 v2.0 本地服务（零依赖 Python 3.12）")
+    parser = argparse.ArgumentParser(description="AI 嘴炮斗兽场 v3.0 本地服务（零依赖 Python 3.12）")
     parser.add_argument("--host", default="127.0.0.1", help="监听地址（默认 127.0.0.1）")
     parser.add_argument("--port", type=int, default=int(os.environ.get("PORT", str(DEFAULT_PORT))), help="端口（默认 8789）")
     args = parser.parse_args()
